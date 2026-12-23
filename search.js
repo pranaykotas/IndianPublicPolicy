@@ -1,102 +1,295 @@
+/* Directory filtering, sorting and view state.
+ *
+ * All state lives in the query string, so any filtered view can be bookmarked
+ * or shared:
+ *   ?search=soil&domain=Agriculture%20%26%20Food&tags=open-data&sort=name
+ *
+ * The text parameter is `search`, not `q`: Quarto's own site search claims `q`
+ * and strips it from the URL before this script runs.
+ */
 document.addEventListener("DOMContentLoaded", function () {
+  var results = document.getElementById("results");
+  if (!results) return;
+
   var searchInput = document.getElementById("search-input");
-  var tagFiltersContainer = document.getElementById("tag-filters");
-  var resultCount = document.getElementById("result-count");
-  var cards = document.querySelectorAll(".project-card");
-  var sections = document.querySelectorAll(".category-section");
-  var categoryBtns = document.querySelectorAll(".category-btn");
+  var sortSelect = document.getElementById("sort-select");
+  var tagToggle = document.getElementById("tag-toggle");
+  var clearBtn = document.getElementById("clear-filters");
+  var countEl = document.getElementById("result-count");
+  var noResults = document.getElementById("no-results");
+  var viewBtns = Array.prototype.slice.call(
+    document.querySelectorAll(".view-btn")
+  );
 
-  // Collect all unique tags
-  var allTags = {};
+  var cards = Array.prototype.slice.call(results.querySelectorAll(".card"));
+  var tagsExpanded = false;
+
+  // Cache the sort keys once rather than reading the DOM on every pass.
   cards.forEach(function (card) {
-    card.getAttribute("data-tags").split(",").forEach(function (t) {
-      t = t.trim();
-      if (t) allTags[t] = true;
-    });
+    card.dataset.searchText = card.dataset.haystack;
   });
 
-  // Render tag filter buttons
-  Object.keys(allTags).sort().forEach(function (tag) {
-    var btn = document.createElement("button");
-    btn.className = "tag-filter-btn";
-    btn.textContent = tag;
-    btn.setAttribute("data-tag", tag);
-    btn.addEventListener("click", function () {
-      btn.classList.toggle("active");
-      filterProjects();
-    });
-    tagFiltersContainer.appendChild(btn);
-  });
+  var state = {
+    q: "",
+    category: "all",
+    domain: "all",
+    tags: [],
+    sort: "newest",
+    view: "grid"
+  };
 
-  // Category filter
-  var activeCategory = "all";
+  // ── URL state ───────────────────────────────────────────────────────────────
 
-  categoryBtns.forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      categoryBtns.forEach(function (b) { b.classList.remove("active"); });
-      btn.classList.add("active");
-      activeCategory = btn.getAttribute("data-category");
-      filterProjects();
-    });
-  });
-
-  // Filter logic
-  function filterProjects() {
-    var query = searchInput.value.toLowerCase().trim();
-    var activeTags = [];
-    document.querySelectorAll(".tag-filter-btn.active").forEach(function (btn) {
-      activeTags.push(btn.getAttribute("data-tag"));
-    });
-
-    var visible = 0;
-
-    // First, show/hide sections based on category
-    sections.forEach(function (section) {
-      var sectionCat = section.getAttribute("data-category");
-      if (activeCategory === "all" || sectionCat === activeCategory) {
-        section.style.display = "";
-      } else {
-        section.style.display = "none";
-      }
-    });
-
-    // Then filter cards within visible sections
-    cards.forEach(function (card) {
-      var section = card.closest(".category-section");
-      if (section && section.style.display === "none") {
-        card.style.display = "none";
-        return;
-      }
-
-      var name = card.querySelector(".project-name").textContent.toLowerCase();
-      var desc = card.querySelector(".project-desc").textContent.toLowerCase();
-      var cardTags = card.getAttribute("data-tags").split(",");
-
-      var matchesSearch = !query || name.indexOf(query) !== -1 || desc.indexOf(query) !== -1;
-      var matchesTags = activeTags.length === 0 || activeTags.every(function (t) {
-        return cardTags.indexOf(t) !== -1;
-      });
-
-      if (matchesSearch && matchesTags) {
-        card.style.display = "";
-        visible++;
-      } else {
-        card.style.display = "none";
-      }
-    });
-
-    // Hide section headings if all cards in section are hidden
-    sections.forEach(function (section) {
-      if (section.style.display === "none") return;
-      var visibleCards = section.querySelectorAll(".project-card:not([style*='display: none'])");
-      section.style.display = visibleCards.length > 0 ? "" : "none";
-    });
-
-    resultCount.textContent = visible;
+  function readUrl() {
+    var params = new URLSearchParams(window.location.search);
+    state.q = params.get("search") || "";
+    state.category = params.get("type") || "all";
+    state.domain = params.get("domain") || "all";
+    state.sort = params.get("sort") || "newest";
+    state.view = params.get("view") === "list" ? "list" : "grid";
+    var tags = params.get("tags");
+    state.tags = tags ? tags.split(",").filter(Boolean) : [];
   }
 
-  searchInput.addEventListener("input", filterProjects);
+  function writeUrl() {
+    var params = new URLSearchParams();
+    if (state.q) params.set("search", state.q);
+    if (state.category !== "all") params.set("type", state.category);
+    if (state.domain !== "all") params.set("domain", state.domain);
+    if (state.tags.length) params.set("tags", state.tags.join(","));
+    if (state.sort !== "newest") params.set("sort", state.sort);
+    if (state.view !== "grid") params.set("view", state.view);
 
-  // Initial count
-  resultCount.textContent = cards.length;
+    var query = params.toString();
+    var url = window.location.pathname + (query ? "?" + query : "");
+    window.history.replaceState(null, "", url);
+  }
+
+  // ── Matching ────────────────────────────────────────────────────────────────
+
+  // Every whitespace-separated token must appear somewhere in the card's text,
+  // so "crime district" matches an entry that says "district-level crime data".
+  function matchesQuery(card, tokens) {
+    if (!tokens.length) return true;
+    var text = card.dataset.searchText;
+    for (var i = 0; i < tokens.length; i++) {
+      if (text.indexOf(tokens[i]) === -1) return false;
+    }
+    return true;
+  }
+
+  function matchesTags(card) {
+    if (!state.tags.length) return true;
+    var cardTags = card.dataset.tags.split("|");
+    // AND across selected tags: each extra tag narrows the list.
+    for (var i = 0; i < state.tags.length; i++) {
+      if (cardTags.indexOf(state.tags[i]) === -1) return false;
+    }
+    return true;
+  }
+
+  // ── Sorting ─────────────────────────────────────────────────────────────────
+
+  var SORTS = {
+    newest: function (a, b) {
+      return b.dataset.date.localeCompare(a.dataset.date) ||
+        a.dataset.name.localeCompare(b.dataset.name);
+    },
+    oldest: function (a, b) {
+      return a.dataset.date.localeCompare(b.dataset.date) ||
+        a.dataset.name.localeCompare(b.dataset.name);
+    },
+    name: function (a, b) {
+      return a.dataset.name.localeCompare(b.dataset.name);
+    },
+    category: function (a, b) {
+      return a.dataset.category.localeCompare(b.dataset.category) ||
+        a.dataset.name.localeCompare(b.dataset.name);
+    },
+    domain: function (a, b) {
+      return a.dataset.domain.localeCompare(b.dataset.domain) ||
+        a.dataset.name.localeCompare(b.dataset.name);
+    }
+  };
+
+  // Only the two grouped sorts print headings; the rest are a flat list.
+  var GROUP_BY = { category: "category", domain: "domain" };
+
+  // ── Render ──────────────────────────────────────────────────────────────────
+
+  function render() {
+    var tokens = state.q.toLowerCase().trim().split(/\s+/).filter(Boolean);
+
+    var visible = cards.filter(function (card) {
+      if (state.category !== "all" && card.dataset.category !== state.category) return false;
+      if (state.domain !== "all" && card.dataset.domain !== state.domain) return false;
+      if (!matchesTags(card)) return false;
+      return matchesQuery(card, tokens);
+    });
+
+    visible.sort(SORTS[state.sort] || SORTS.newest);
+
+    // Rebuild the list in one pass so the browser reflows once.
+    var frag = document.createDocumentFragment();
+    var groupKey = GROUP_BY[state.sort];
+    var lastGroup = null;
+
+    visible.forEach(function (card) {
+      if (groupKey) {
+        var group = card.dataset[groupKey];
+        if (group !== lastGroup) {
+          var heading = document.createElement("h2");
+          heading.className = "group-heading";
+          heading.textContent = group;
+          frag.appendChild(heading);
+          lastGroup = group;
+        }
+      }
+      frag.appendChild(card);
+    });
+
+    results.textContent = "";
+    results.appendChild(frag);
+
+    results.classList.toggle("is-grid", state.view === "grid");
+    results.classList.toggle("is-list", state.view === "list");
+    results.classList.toggle("is-grouped", Boolean(groupKey));
+    // Lets the stylesheet drop the per-card label that the headings already say.
+    results.classList.toggle("is-grouped-category", groupKey === "category");
+    results.classList.toggle("is-grouped-domain", groupKey === "domain");
+
+    countEl.textContent = visible.length;
+    noResults.hidden = visible.length !== 0;
+
+    var filtered =
+      state.q !== "" ||
+      state.category !== "all" ||
+      state.domain !== "all" ||
+      state.tags.length > 0;
+    clearBtn.hidden = !filtered;
+
+    syncControls();
+    writeUrl();
+  }
+
+  // ── Control state ───────────────────────────────────────────────────────────
+
+  function syncControls() {
+    searchInput.value = state.q;
+    sortSelect.value = state.sort;
+
+    document.querySelectorAll("[data-category]").forEach(function (btn) {
+      if (btn.classList.contains("card")) return;
+      var on = btn.dataset.category === state.category;
+      btn.classList.toggle("is-on", on);
+      btn.setAttribute("aria-pressed", String(on));
+    });
+
+    document.querySelectorAll(".facet [data-domain]").forEach(function (btn) {
+      var on = btn.dataset.domain === state.domain;
+      btn.classList.toggle("is-on", on);
+      btn.setAttribute("aria-pressed", String(on));
+    });
+
+    document.querySelectorAll(".chip-tag").forEach(function (btn) {
+      var on = state.tags.indexOf(btn.dataset.tag) !== -1;
+      btn.classList.toggle("is-on", on);
+      btn.setAttribute("aria-pressed", String(on));
+      // A selected tag stays visible even when the cloud is collapsed.
+      if (on) btn.hidden = false;
+      else if (btn.classList.contains("is-extra") && !tagsExpanded) btn.hidden = true;
+    });
+
+    viewBtns.forEach(function (btn) {
+      var on = btn.dataset.view === state.view;
+      btn.classList.toggle("is-on", on);
+      btn.setAttribute("aria-pressed", String(on));
+    });
+  }
+
+  // ── Events ──────────────────────────────────────────────────────────────────
+
+  document.querySelectorAll(".facet [data-category]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      state.category = btn.dataset.category;
+      render();
+    });
+  });
+
+  document.querySelectorAll(".facet [data-domain]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      state.domain = btn.dataset.domain;
+      render();
+    });
+  });
+
+  function toggleTag(tag) {
+    var i = state.tags.indexOf(tag);
+    if (i === -1) state.tags.push(tag);
+    else state.tags.splice(i, 1);
+    render();
+  }
+
+  document.querySelectorAll(".chip-tag").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      toggleTag(btn.dataset.tag);
+    });
+  });
+
+  // Tags printed on a card are themselves filter controls.
+  results.addEventListener("click", function (event) {
+    var btn = event.target.closest(".card-tag");
+    if (!btn) return;
+    toggleTag(btn.dataset.tag);
+    document.getElementById("dir-controls").scrollIntoView({ block: "start" });
+  });
+
+  tagToggle.addEventListener("click", function () {
+    tagsExpanded = !tagsExpanded;
+    document.querySelectorAll(".chip-tag.is-extra").forEach(function (btn) {
+      btn.hidden = tagsExpanded ? false : !btn.classList.contains("is-on");
+    });
+    tagToggle.setAttribute("aria-expanded", String(tagsExpanded));
+    tagToggle.textContent = tagsExpanded
+      ? "Show fewer tags"
+      : "Show all " + document.querySelectorAll(".chip-tag").length + " tags";
+  });
+
+  var debounce;
+  searchInput.addEventListener("input", function () {
+    clearTimeout(debounce);
+    debounce = setTimeout(function () {
+      state.q = searchInput.value;
+      render();
+    }, 120);
+  });
+
+  sortSelect.addEventListener("change", function () {
+    state.sort = sortSelect.value;
+    render();
+  });
+
+  viewBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      state.view = btn.dataset.view;
+      render();
+    });
+  });
+
+  clearBtn.addEventListener("click", function () {
+    state.q = "";
+    state.category = "all";
+    state.domain = "all";
+    state.tags = [];
+    render();
+    searchInput.focus();
+  });
+
+  window.addEventListener("popstate", function () {
+    readUrl();
+    render();
+  });
+
+  readUrl();
+  render();
 });

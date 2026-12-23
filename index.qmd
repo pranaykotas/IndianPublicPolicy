@@ -1,7 +1,10 @@
 ---
-title: "AI for Public Policy Directory"
-subtitle: "A searchable catalog of AI tools, dashboards, and projects built for public policy"
+# `pagetitle` sets the browser tab and <title> without rendering Quarto's own
+# title block — the directory draws its own masthead in _includes/projects.html.
+pagetitle: "AI for Public Policy Directory"
+description-meta: "A searchable directory of AI tools, dashboards, datasets and reports built on Indian public data."
 page-layout: full
+toc: false
 ---
 
 {{< include _includes/projects.html >}}

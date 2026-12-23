@@ -1,177 +1,473 @@
-/* Directory container */
-.directory-container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 1rem;
+/* AI for Public Policy — directory styles.
+ *
+ * The subject is a register of public records, so the page is built as one:
+ * hairline rules, a left-aligned index, dates on every entry. Cards carry no
+ * shadow; the only strong colour is the brass used for the masthead rule and
+ * the active filter chips.
+ */
+
+@import url("https://fonts.googleapis.com/css2?family=Bitter:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap");
+
+:root {
+  --ink: #16213a;
+  --ink-2: #4a566e;
+  --ink-3: #6d7891;
+  --ground: #f5f6f8;
+  --surface: #ffffff;
+  --rule: #dce0e8;
+  --rule-strong: #b9c1cf;
+  --brass: #8e671f;
+  --brass-soft: #f3ecdd;
+
+  --serif: "Bitter", Georgia, serif;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+
+  --radius: 3px;
+  --gap: 1.25rem;
 }
 
-/* Search section */
-.search-section {
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.dir a {
+  color: var(--ink);
+}
+
+.dir {
+  max-width: 74rem;
+  margin: 0 auto;
+  padding: 0 1.25rem 5rem;
+}
+
+/* ── Masthead ───────────────────────────────────────────────────────────────
+   The one loud element on the page. Everything below it stays quiet. */
+
+.dir-masthead {
+  padding: 3.5rem 0 2rem;
+  border-bottom: 3px solid var(--brass);
+  margin-bottom: 1.75rem;
+}
+
+.dir-title {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(2.4rem, 6.5vw, 4.25rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.75rem;
+  color: var(--ink);
+}
+
+.dir-standfirst {
+  font-size: 1.125rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+  max-width: 46ch;
+  margin: 0 0 0.5rem;
+}
+
+.dir-meta {
+  font-size: 0.9375rem;
+  color: var(--ink-3);
+  margin: 0;
+}
+
+/* ── Controls ──────────────────────────────────────────────────────────────── */
+
+.dir-controls {
   margin-bottom: 2rem;
+}
+
+.control-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.5rem 1.25rem;
+  padding: 0.6rem 0;
+}
+
+/* The search box follows the reader down the list; the facet rows do not,
+   because together they are too tall to pin. */
+.control-row-primary {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--ground);
+  border-bottom: 1px solid var(--rule);
+  padding: 0.85rem 0;
+  align-items: flex-end;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.field-search {
+  flex: 1 1 22rem;
+}
+
+.field-label,
+.facet-label {
+  font-family: var(--sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+
+.facet-label {
+  flex: 0 0 4.5rem;
+  padding-top: 0.42rem;
+}
+
+#search-input,
+#sort-select {
+  font-family: var(--sans);
+  font-size: 1rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  padding: 0.55rem 0.7rem;
 }
 
 #search-input {
   width: 100%;
-  padding: 0.75rem 1rem;
-  font-size: 1.1rem;
-  border: 2px solid #ddd;
-  border-radius: 8px;
-  outline: none;
-  transition: border-color 0.2s;
 }
 
-#search-input:focus {
-  border-color: #1a1a2e;
+#search-input::placeholder {
+  color: var(--ink-3);
 }
 
-.result-count {
-  color: #666;
-  font-size: 0.9rem;
-  margin-top: 0.5rem;
+#search-input:focus,
+#sort-select:focus {
+  outline: 2px solid var(--brass);
+  outline-offset: 1px;
+  border-color: var(--brass);
 }
 
-/* Category filter bar */
-.category-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 1rem;
-}
+/* ── Chips ──────────────────────────────────────────────────────────────────── */
 
-.category-btn {
-  background: #fff;
-  border: 2px solid #1a1a2e;
-  border-radius: 6px;
-  padding: 0.45rem 1.1rem;
-  font-size: 0.95rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s;
-  color: #1a1a2e;
-}
-
-.category-btn:hover {
-  background: #f0f0f5;
-}
-
-.category-btn.active {
-  background: #1a1a2e;
-  color: #fff;
-}
-
-/* Tag filters */
-.tag-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.75rem;
-}
-
-.tag-filter-btn {
-  background: #f0f0f0;
-  border: 1px solid #ddd;
-  border-radius: 20px;
-  padding: 0.3rem 0.8rem;
-  font-size: 0.85rem;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.tag-filter-btn:hover {
-  background: #e0e0e0;
-}
-
-.tag-filter-btn.active {
-  background: #1a1a2e;
-  color: #fff;
-  border-color: #1a1a2e;
-}
-
-/* Category sections */
-.category-section {
-  margin-bottom: 2.5rem;
-}
-
-.category-heading {
-  font-size: 1.4rem;
-  color: #1a1a2e;
-  border-bottom: 2px solid #e0e0e0;
-  padding-bottom: 0.4rem;
-  margin-bottom: 1rem;
-}
-
-/* Project grid */
-.project-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 1.5rem;
-}
-
-.project-card {
-  background: #fff;
-  border: 1px solid #e0e0e0;
-  border-radius: 10px;
-  padding: 1.25rem;
-  transition: box-shadow 0.2s, transform 0.2s;
-}
-
-.project-card:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  transform: translateY(-2px);
-}
-
-.project-name {
-  margin: 0 0 0.5rem 0;
-  font-size: 1.15rem;
-}
-
-.project-name a {
-  color: #1a1a2e;
-  text-decoration: none;
-}
-
-.project-name a:hover {
-  text-decoration: underline;
-}
-
-.project-desc {
-  color: #444;
-  font-size: 0.95rem;
-  line-height: 1.5;
-  margin: 0 0 0.75rem 0;
-}
-
-.project-tags {
+.facet-options {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
+  flex: 1 1 20rem;
 }
 
-.tag {
-  background: #e8f4f8;
-  color: #1a6b8a;
-  padding: 0.2rem 0.6rem;
-  border-radius: 12px;
-  font-size: 0.8rem;
+.chip,
+.view-btn,
+.clear-btn,
+.card-tag {
+  font-family: var(--sans);
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  color: var(--ink-2);
+  background: var(--surface);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  padding: 0.3rem 0.55rem;
   cursor: pointer;
 }
 
-.tag:hover {
-  background: #d0eaf2;
+.chip:hover,
+.view-btn:hover,
+.clear-btn:hover,
+.card-tag:hover {
+  border-color: var(--brass);
+  color: var(--brass);
 }
 
-/* Responsive */
-@media (max-width: 600px) {
-  .project-grid {
+.chip.is-on,
+.view-btn.is-on {
+  background: var(--brass);
+  border-color: var(--brass);
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.chip-count {
+  margin-left: 0.35rem;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.chip.is-on .chip-count {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.chip-more {
+  border-style: dashed;
+  color: var(--brass);
+}
+
+.view-toggle {
+  display: flex;
+  gap: 0.3rem;
+}
+
+/* ── Status row ─────────────────────────────────────────────────────────────── */
+
+.control-row-status {
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--rule);
+  margin-top: 0.4rem;
+}
+
+.result-count {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+#result-count {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* ── Results ────────────────────────────────────────────────────────────────── */
+
+.results.is-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+  gap: var(--gap);
+}
+
+.results.is-grid.is-grouped .group-heading {
+  grid-column: 1 / -1;
+}
+
+.group-heading {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.25rem;
+  color: var(--ink);
+  margin: 1.75rem 0 0.25rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--rule-strong);
+}
+
+.results.is-grid .group-heading:first-child,
+.results.is-list .group-heading:first-child {
+  margin-top: 0.5rem;
+}
+
+/* Cards: a white field with a hairline rule and a brass edge that appears on
+   hover or keyboard focus, so the pointer has somewhere to land. */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-left: 3px solid transparent;
+  border-radius: var(--radius);
+  padding: 1.1rem 1.15rem 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.card:hover,
+.card:focus-within {
+  border-color: var(--rule-strong);
+  border-left-color: var(--brass);
+}
+
+.card-name {
+  font-family: var(--serif);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 0;
+}
+
+.card-name a {
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.card-name a:hover,
+.card-name a:focus-visible {
+  color: var(--brass);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.card-subject {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--brass);
+}
+
+.card-desc {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+  max-width: 62ch;
+}
+
+.card-tags {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0.15rem 0 0;
+  padding: 0;
+}
+
+.card-tag {
+  font-size: 0.75rem;
+  padding: 0.15rem 0.4rem;
+  border-color: var(--rule);
+  background: transparent;
+}
+
+.card-date {
+  margin: auto 0 0;
+  padding-top: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── List view ──────────────────────────────────────────────────────────────── */
+
+.results.is-list {
+  display: block;
+  border-top: 1px solid var(--rule-strong);
+}
+
+/* The first group heading already draws a rule; don't stack two. */
+.results.is-list.is-grouped {
+  border-top: 0;
+}
+
+.results.is-list .card {
+  display: grid;
+  grid-template-columns: minmax(12rem, 18rem) 1fr auto;
+  align-items: baseline;
+  column-gap: 1.5rem;
+  row-gap: 0.2rem;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  border-left: 3px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  padding: 0.7rem 0.75rem 0.7rem 0.5rem;
+}
+
+.results.is-list .card:hover,
+.results.is-list .card:focus-within {
+  background: var(--surface);
+  border-left-color: var(--brass);
+}
+
+.results.is-list .card-name {
+  grid-column: 1;
+}
+
+.results.is-list .card-desc {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  font-size: 0.875rem;
+  max-width: 72ch;
+}
+
+.results.is-list .card-subject {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.results.is-list .card-date {
+  grid-column: 3;
+  grid-row: 1;
+  margin: 0;
+  padding: 0;
+  white-space: nowrap;
+}
+
+/* Tags would make list rows two-deep; the card view and the tag chips above
+   already cover tag browsing. */
+.results.is-list .card-tags {
+  display: none;
+}
+
+/* When the list is grouped by subject, every heading already names it. */
+.results.is-grouped-domain .card-subject {
+  display: none;
+}
+
+.results.is-list .group-heading {
+  border-bottom: 0;
+  border-top: 1px solid var(--rule-strong);
+  padding-top: 1.25rem;
+  margin-bottom: 0.25rem;
+}
+
+/* ── Empty state ────────────────────────────────────────────────────────────── */
+
+.no-results {
+  margin: 2.5rem 0;
+  padding: 1.5rem;
+  background: var(--brass-soft);
+  border-radius: var(--radius);
+  color: var(--ink-2);
+  font-size: 1rem;
+}
+
+/* ── Accessibility and responsive ───────────────────────────────────────────── */
+
+.dir :focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .dir {
+    padding: 0 1rem 3.5rem;
+  }
+
+  .dir-masthead {
+    padding-top: 2.25rem;
+  }
+
+  .facet-label {
+    flex: 0 0 100%;
+    padding-top: 0;
+  }
+
+  .control-row-primary {
+    position: static;
+  }
+
+  .results.is-grid {
     grid-template-columns: 1fr;
   }
 
-  .category-filters {
-    gap: 0.4rem;
+  .results.is-list .card {
+    grid-template-columns: 1fr;
   }
 
-  .category-btn {
-    font-size: 0.85rem;
-    padding: 0.35rem 0.8rem;
+  .results.is-list .card-desc,
+  .results.is-list .card-subject,
+  .results.is-list .card-date {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
   }
 }
