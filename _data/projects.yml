@@ -249,3 +249,20 @@
   description: "Free homeowner playbook for contesting a property assessment with an AI assistant. Washington worked example, reusable in any US county."
   url: "https://webofmike.com/wa-property-tax-appeal/"
   tags: ["property-tax", "assessment-appeal", "civic-ai", "public-records", "citizens"]
+- name: "State Stats"
+  category: "Visualisations"
+  description: "Every indicator on StateStats, with the unit it is reported in, the official source it comes from, and how it behaves when you compare several states at once."
+  url: "https://statestats.dataful.in/"
+  tags: ["Visualisation", "PublicPolicy", "government-data", "states-of-india" ]
+
+- name: "India Data Dictionary"
+  category: "Analytical Tools"
+  description: "The Open-Source Data Dictionary to standardize your data pipelines with verified schemas for sectoral datasets. Access metadata, types, and constraints in one unified index."
+  url: "https://dictionary.dataful.in/"
+  tags: ["government-data", "PublicPolicy", "public-data"]
+
+- name: "NCRB-Crimes in Districts"
+  category: "Analytical Tools"
+  description: "NCRB's Crime in India reports into clean district-level datasets, with every police reporting unit tagged by type and every district mapped to its LGD code."
+  url: "https://distcrimes.dataful.in/"
+  tags: ["government-data", "PublicPolicy", "ncrb", "crimes-in-india","crimes-by-district"]
