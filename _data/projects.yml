@@ -295,3 +295,9 @@
   description: "NCRB's Crime in India reports into clean district-level datasets, with every police reporting unit tagged by type and every district mapped to its LGD code."
   url: "https://distcrimes.dataful.in/"
   tags: ["government-data", "PublicPolicy", "ncrb", "crimes-in-india","crimes-by-district"]
+
+- name: "China Semiconductor Tracker"
+  category: "Visualisations"
+  description: "Interactive map and database of semiconductor fabs, memory plants, OSAT and compound-semiconductor sites across mainland China, with investment, capacity, status and sources."
+  url: "https://fabs-china.pranaykotas.com"
+  tags: ["semiconductors", "china", "supply-chains", "maps", "open-data"]
