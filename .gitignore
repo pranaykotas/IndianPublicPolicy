@@ -1,3 +1,5 @@
 /.quarto/
 /docs/
 /_includes/
+/index.quarto_ipynb
+/.claude/
