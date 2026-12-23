@@ -4,10 +4,12 @@ on:
   pull_request:
     paths:
       - "_data/projects.yml"
+      - "_validate.py"
   push:
     branches: [main]
     paths:
       - "_data/projects.yml"
+      - "_validate.py"
 
 jobs:
   validate:
