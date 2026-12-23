@@ -405,3 +405,11 @@
   url: "https://fabs-china.pranaykotas.com"
   date_added: "2026-12-23"
   tags: ["semiconductors", "china", "supply-chains", "maps", "open-data"]
+
+- name: "Torko"
+  category: "Analytical Tools"
+  domain: "Parliament & Law"
+  description: "Search 26 years of Lok Sabha debates: what was said, who said it, and how each member spoke on each bill. For journalists, researchers and citizens."
+  url: "https://torko.in"
+  date_added: "2026-12-23"
+  tags: ["parliament", "document-search", "ai-summaries", "open-data"]
