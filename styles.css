@@ -212,6 +212,26 @@ body {
   gap: 0.3rem;
 }
 
+/* Replaced by the always-open facet rows on anything wider than a phone. */
+.filter-toggle {
+  display: none;
+  font-family: var(--sans);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink-2);
+  background: var(--surface);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  padding: 0.5rem 0.8rem;
+  cursor: pointer;
+}
+
+.filter-toggle.has-active {
+  background: var(--brass);
+  border-color: var(--brass);
+  color: #ffffff;
+}
+
 /* ── Status row ─────────────────────────────────────────────────────────────── */
 
 .control-row-status {
@@ -438,6 +458,48 @@ body {
 
   .dir-masthead {
     padding-top: 2.25rem;
+  }
+
+  /* Three rows of chips run to nearly two phone screens, which buries the
+     projects. Collapse them behind the Filters button. */
+  .filter-toggle {
+    display: block;
+  }
+
+  .facet-group {
+    display: none;
+  }
+
+  .facet-group.is-open {
+    display: block;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .control-row-primary {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "search search"
+      "sort view"
+      "filters filters";
+    gap: 0.6rem 0.75rem;
+  }
+
+  .field-search {
+    grid-area: search;
+  }
+
+  .field-sort {
+    grid-area: sort;
+  }
+
+  .field-view {
+    grid-area: view;
+  }
+
+  .filter-toggle {
+    grid-area: filters;
+    width: 100%;
   }
 
   .facet-label {

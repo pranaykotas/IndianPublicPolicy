@@ -120,7 +120,13 @@ w('        <button type="button" class="view-btn" data-view="list" '
   'aria-pressed="false">List</button>')
 w('      </div>')
 w('    </div>')
+# Shown only on narrow screens: three rows of chips are nearly two phone
+# screens tall, so they start collapsed there.
+w('    <button type="button" class="filter-toggle" id="filter-toggle" '
+  'aria-expanded="false" aria-controls="facet-group">Filters</button>')
 w('  </div>')
+
+w('  <div class="facet-group" id="facet-group">')
 
 
 def facet_row(row_id, label, name, order, counts):
@@ -156,6 +162,8 @@ for index, (tag, count) in enumerate(ranked_tags):
 w(f'      <button type="button" class="chip chip-more" id="tag-toggle" '
   f'aria-expanded="false">Show all {len(ranked_tags)} tags</button>')
 w('    </div>')
+w('  </div>')
+
 w('  </div>')
 
 w('  <div class="control-row control-row-status">')

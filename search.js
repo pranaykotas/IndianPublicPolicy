@@ -15,6 +15,8 @@ document.addEventListener("DOMContentLoaded", function () {
   var sortSelect = document.getElementById("sort-select");
   var tagToggle = document.getElementById("tag-toggle");
   var clearBtn = document.getElementById("clear-filters");
+  var filterToggle = document.getElementById("filter-toggle");
+  var facetGroup = document.getElementById("facet-group");
   var countEl = document.getElementById("result-count");
   var noResults = document.getElementById("no-results");
   var viewBtns = Array.prototype.slice.call(
@@ -161,12 +163,18 @@ document.addEventListener("DOMContentLoaded", function () {
     countEl.textContent = visible.length;
     noResults.hidden = visible.length !== 0;
 
-    var filtered =
-      state.q !== "" ||
-      state.category !== "all" ||
-      state.domain !== "all" ||
-      state.tags.length > 0;
-    clearBtn.hidden = !filtered;
+    var activeFacets =
+      (state.category === "all" ? 0 : 1) +
+      (state.domain === "all" ? 0 : 1) +
+      state.tags.length;
+    clearBtn.hidden = !(activeFacets > 0 || state.q !== "");
+
+    // The button is the only sign of the facets on a phone, so it has to say
+    // how many are on while they are out of sight.
+    filterToggle.textContent = activeFacets
+      ? "Filters (" + activeFacets + ")"
+      : "Filters";
+    filterToggle.classList.toggle("has-active", activeFacets > 0);
 
     syncControls();
     writeUrl();
@@ -274,6 +282,11 @@ document.addEventListener("DOMContentLoaded", function () {
       state.view = btn.dataset.view;
       render();
     });
+  });
+
+  filterToggle.addEventListener("click", function () {
+    var open = facetGroup.classList.toggle("is-open");
+    filterToggle.setAttribute("aria-expanded", String(open));
   });
 
   clearBtn.addEventListener("click", function () {
