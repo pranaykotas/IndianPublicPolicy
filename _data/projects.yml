@@ -244,6 +244,11 @@
   url: "https://github.com/CommonerLLP/commoner-probe"
   tags: ["parliament", "india", "open-data", "government-data", "public-policy"]
 
+- name: "Fight Your Property Assessment With AI"
+  category: "Other"
+  description: "Free homeowner playbook for contesting a property assessment with an AI assistant. Washington worked example, reusable in any US county."
+  url: "https://webofmike.com/wa-property-tax-appeal/"
+  tags: ["property-tax", "assessment-appeal", "civic-ai", "public-records", "citizens"]
 - name: "State Stats"
   category: "Visualisations"
   description: "Every indicator on StateStats, with the unit it is reported in, the official source it comes from, and how it behaves when you compare several states at once."
