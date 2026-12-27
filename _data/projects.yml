@@ -413,3 +413,11 @@
   url: "https://torko.in"
   date_added: "2026-12-23"
   tags: ["parliament", "document-search", "ai-summaries", "open-data"]
+
+- name: "JanDarshak — All-India Constituency & Civic Watch"
+  category: "Visualisations"
+  domain: "Government & Accountability"
+  description: "Bilingual (EN/HI) civic watch for all 543 Lok Sabha seats & 36 States/UTs: maps area to MP & MLAs, tracks 18th LS Q&As, Assembly portals, map projects, schemes, and tenders."
+  url: "https://gautam2409.github.io/jandarshak-civic-watch/"
+  date_added: "2026-12-27"
+  tags: ["civic-tech", "parliament", "government-schemes", "maps", "multilingual", "accountability", "open-source"]
