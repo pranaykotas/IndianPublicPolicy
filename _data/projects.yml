@@ -413,3 +413,11 @@
   url: "https://torko.in"
   date_added: "2026-12-23"
   tags: ["parliament", "document-search", "ai-summaries", "open-data"]
+
+- name: "Power"
+  category: "Visualisations"
+  domain: "Economy & Industry"
+  description: "Pick a pincode, town or spot on the map to see which power plants supply it, the transmission lines in between, who owns them and which company sends the bill."
+  url: "https://power.pras.fun"
+  date_added: "2026-12-29"
+  tags: ["energy", "electricity", "maps", "open-data"]
